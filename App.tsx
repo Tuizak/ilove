@@ -10,10 +10,10 @@ import {
   TextInput,
   ActivityIndicator,
   StatusBar,
-  SafeAreaView,
   Modal,
   FlatList,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 // Types
@@ -57,6 +57,7 @@ interface NewSignatureForm {
 // Configuración de la API
 const API_CONFIG = {
   baseUrl: 'https://api.ilovepdf.com/v1',
+  publicKey: 'project_public_d552ed91a545a8e15437b57e63681588_ZmJwic6b72bdbfee0faceee32398c672c9dec',
   secretKey: 'secret_key_b2375eebbd80212179deec448e2785f5_AJvsh1d7171315bf649402a75bf9321a52317',
 };
 
@@ -77,7 +78,7 @@ const useAuth = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          public_key: API_CONFIG.secretKey,
+          public_key: API_CONFIG.publicKey,
         }),
       });
 
@@ -209,7 +210,7 @@ const App: React.FC = () => {
         <Text style={styles.cardTitle}>API Status</Text>
         <View style={styles.apiInfo}>
           <Text style={styles.apiInfoText}>
-            <Text style={styles.label}>Endpoint:</Text> {API_CONFIG.baseUrl}
+            <Text style={styles.label}>Public Key:</Text> {API_CONFIG.publicKey.substring(0, 20)}...
           </Text>
           <Text style={styles.apiInfoText}>
             <Text style={styles.label}>Auth:</Text> {token ? 'JWT Token activo' : 'No autenticado'}
@@ -352,7 +353,8 @@ const App: React.FC = () => {
           animationType="slide"
           presentationStyle="pageSheet"
         >
-          <SafeAreaView style={styles.modalContainer}>
+          <SafeAreaProvider>
+            <SafeAreaView style={styles.modalContainer}>
             <View style={styles.modalHeader}>
               <TouchableOpacity onPress={() => setShowCreateModal(false)}>
                 <Ionicons name="close" size={24} color="#666" />
@@ -409,6 +411,7 @@ const App: React.FC = () => {
               </View>
             </ScrollView>
           </SafeAreaView>
+          </SafeAreaProvider>
         </Modal>
       </View>
     );
@@ -567,11 +570,13 @@ const App: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      {renderActiveScreen()}
-      <BottomNavigation />
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+        {renderActiveScreen()}
+        <BottomNavigation />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 };
 
